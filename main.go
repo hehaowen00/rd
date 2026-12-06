@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/gdamore/tcell/v2"
+
+	"rd/utils/resume"
 )
 
 // App switches between the library and an open book.
@@ -56,6 +58,12 @@ func run() error {
 		}
 	}
 
+	if openPath != "" {
+		resume.Report(openPath)
+	} else {
+		resume.Report(start)
+	}
+
 	reply := askTerminal(500 * time.Millisecond)
 	graphics := graphicsIn(reply)
 
@@ -90,6 +98,7 @@ func run() error {
 	a.loop()
 	a.closeBook()
 	s.Fini()
+	resume.Clear()
 
 	return nil
 }
@@ -195,6 +204,7 @@ func (a *App) open(path string) {
 	}
 
 	a.reader = r
+	resume.Report(path)
 }
 
 func (a *App) closeBook() {
@@ -211,6 +221,7 @@ func (a *App) closeBook() {
 
 	sel, _ := a.lib.selected()
 	a.lib.Load(a.lib.dir, sel.name)
+	resume.Report(a.lib.dir)
 }
 
 func (a *App) draw() {
